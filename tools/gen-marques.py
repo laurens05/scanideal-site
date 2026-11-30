@@ -71,8 +71,9 @@ def page(inner, title, desc, canon, og_img, jsonld, og_alt=""):
 <meta property="og:url" content="{canon}">
 <meta property="og:image" content="{og_img}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/newsreader-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>{CSS}</style>
 <script type="application/ld+json">
 {json.dumps(jsonld, ensure_ascii=False, indent=1)}
@@ -86,7 +87,7 @@ def page(inner, title, desc, canon, og_img, jsonld, og_alt=""):
 </main>
 <footer><div class="w">
 <div>Scanideal SARL, 100 rue Grande, 77430 Champagne-sur-Seine<br>Tél. 06 76 77 55 33 · <a href="mailto:info@scanideal.com">info@scanideal.com</a><br>SIREN 489 193 987, RCS Melun · Zone d'intervention : France entière</div>
-<div><a href="/catalogue/">Catalogue</a> · <a href="/contact/">Contact</a><br>Les marques : {" · ".join(f'<a href="/marques/{SLUG[b["id"]]}/">{e(b["name"])}</a>' for b in brands)}</div>
+<div><a href="/catalogue/">Catalogue</a> · <a href="/contact/">Contact</a> · <a href="/mentions-legales/">Mentions légales</a><br>Les marques : {" · ".join(f'<a href="/marques/{SLUG[b["id"]]}/">{e(b["name"])}</a>' for b in brands)}</div>
 </div></footer>
 </body>
 </html>
@@ -198,6 +199,21 @@ def contact_page():
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Contact", "item": canon}]}]}
     return page(inner, title, desc, canon, og_image(brands[0]), jl)
 
+def legal_page():
+    canon = SITE + "/mentions-legales/"
+    src = open(os.path.join(ROOT, "Scanideal v2.dc.html"), encoding="utf-8").read()
+    a = src.index('<sc-if value="{{ isLegal }}"')
+    b = src.index("</sc-if>", a)
+    body = src[a:b].split(">", 1)[1]          # contenu de la vue, sans la balise sc-if
+    assert "{{" not in body, "la vue Mentions légales contient des variables de gabarit"
+    inner = '<div class="w">' + body + '</div>'
+    title = "Mentions légales et données personnelles | Scanideal"
+    desc = "Mentions légales de Scanideal SARL : éditeur, hébergeur, propriété intellectuelle, traitement des données personnelles, droits RGPD, cookies et services tiers."
+    jl = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Mentions légales", "item": canon}]}]}
+    return page(inner, title, desc, canon, og_image(brands[0]), jl)
+
 def write(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, "w", encoding="utf-8").write(content)
@@ -208,10 +224,11 @@ for b in brands:
 write(f"{ROOT}/marques/index.html", index_page())
 write(f"{ROOT}/catalogue/index.html", catalogue_page())
 write(f"{ROOT}/contact/index.html", contact_page())
+write(f"{ROOT}/mentions-legales/index.html", legal_page())
 
 today = datetime.date.today().isoformat()
-urls = [SITE + "/", SITE + "/marques/", SITE + "/catalogue/", SITE + "/contact/"] + [f"{SITE}/marques/{SLUG[b['id']]}/" for b in brands]
+urls = [SITE + "/", SITE + "/marques/", SITE + "/catalogue/", SITE + "/contact/", SITE + "/mentions-legales/"] + [f"{SITE}/marques/{SLUG[b['id']]}/" for b in brands]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>{'1.0' if u.endswith('.com/') else '0.8'}</priority>\n  </url>\n" for u in urls) + "</urlset>\n"
 write(ROOT + "/sitemap.xml", sm)
-print("pages:", len(brands) + 3, "urls sitemap:", len(urls))
+print("pages:", len(brands) + 4, "urls sitemap:", len(urls))

@@ -23,3 +23,10 @@ Particularités à connaître pour interpréter les résultats :
 - Le site expose déjà des données structurées JSON-LD (Organization, WebSite, FAQPage, Brand, CollectionPage, ContactPage, BreadcrumbList).
 - `robots.txt` autorise tous les robots, `sitemap.xml` est déclaré. Il n'y a pas encore de `llms.txt`.
 - Le site ne publie pas de tarifs (prix et délais sur demande).
+
+## Audit SEO / GEO / AEO avec rapport Word et PDF (skill `seo-geo-aeo`)
+Le skill `seo-geo-aeo` (voir `.claude/skills/seo-geo-aeo/PROVENANCE.md`) audite un site et produit un rapport `.docx` et `.pdf` dans `audits-seo/`, via `python3 tools/audit_report.py` (dépendance : `pip install python-docx`, PDF via LibreOffice). Il se déclenche sur « audite mon site », « check my SEO »… et pose d'abord la question Rapide ou Complet (à ne pas reposer si l'utilisateur a déjà choisi). Rédiger le rapport en français.
+
+Quel skill utiliser :
+- `seo-geo-aeo` : audit global + rapport prêt à envoyer (scores SEO, GEO, AEO).
+- `geo` et ses sous-commandes : analyses ciblées pour les moteurs d'IA (crawlers, schema, citabilité, `llms.txt`, mentions de marque).

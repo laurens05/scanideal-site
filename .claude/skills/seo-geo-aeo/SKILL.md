@@ -186,16 +186,6 @@ Immediately after the brief chat recap, generate the full report as both a `.doc
 
 Tell the user: "Generating your downloadable report now..."
 
-### Setup
-
-**Do not run `npm install` as a separate step.** Check whether `docx` is already available first, and only install if missing. Do this in a single combined bash command so it counts as one tool call:
-
-```bash
-node -e "require('docx')" 2>/dev/null || npm install -g docx
-```
-
-**Then immediately write and run the full report script in the next tool call — do not pause, do not add intermediate steps.** Write the complete JS to a file and execute it in one shot.
-
 ### Report design
 
 The report should look like a premium agency deliverable — clean, modern, and visually structured. Use this design system:
@@ -309,48 +299,19 @@ Brief definitions of SEO, GEO, and AEO for clients who may be unfamiliar.
 
 **Footer:** "Claude Skill and Plugin by Alex Labat" left-aligned, page number right-aligned. Separated by a gray top border.
 
-### Generate the DOCX
+### Production du rapport dans ce projet (adaptation Scanideal)
 
-```javascript
-const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-        Header, Footer, AlignmentType, HeadingLevel, BorderStyle, WidthType,
-        ShadingType, VerticalAlign, PageNumber, PageBreak, TableOfContents,
-        ExternalHyperlink, LevelFormat } = require('docx');
-const fs = require('fs');
+Les chemins et outils d'origine de cette étape (`/sessions/.../outputs`, script Node `docx`, `validate.py`, `soffice.py`) n'existent pas ici. Utilise à la place le générateur du projet. Il applique exactement la charte graphique ci-dessus (couverture, tableaux colorés, matrice de priorités, glossaire).
 
-// ... build document as described above ...
+1. Crée le dossier `audits-seo/` à la racine du projet s'il n'existe pas.
+2. Écris les résultats de l'audit dans `audits-seo/donnees-<domaine>-<date>.json`. Format : voir l'en-tête de `tools/audit_report.py`.
+   - Rédige tout le contenu du rapport **en français** (constats, recommandations, résumé).
+   - Statuts autorisés dans les tableaux : `Bon`, `À améliorer`, `Manquant`, `Critique`.
+   - Priorités autorisées : `Critique`, `Élevée`, `Moyenne`, `Gain rapide`.
+3. Lance : `python3 tools/audit_report.py audits-seo/donnees-<domaine>-<date>.json` (dépendance : `pip install python-docx` ; le PDF est produit avec LibreOffice `soffice` s'il est installé).
+4. Les fichiers `seo-audit-<domaine>-<date>.docx` et `.pdf` sont écrits dans `audits-seo/`. Remets-les à l'utilisateur (outil d'envoi de fichiers si disponible), puis conclus par la question de l'étape 6, en français.
 
-Packer.toBuffer(doc).then(buffer => {
-  fs.writeFileSync('/sessions/wizardly-charming-thompson/mnt/outputs/seo-audit-[domain]-[date].docx', buffer);
-  console.log('DOCX written');
-});
-```
-
-Use a filename like `seo-audit-example-com-2025-03-13.docx` (domain with hyphens, ISO date).
-
-### Validate
-
-```bash
-python /sessions/wizardly-charming-thompson/mnt/.skills/skills/docx/scripts/office/validate.py /sessions/wizardly-charming-thompson/mnt/outputs/seo-audit-[domain]-[date].docx
-```
-
-If validation fails, inspect the error, fix the JS, and regenerate.
-
-### Convert to PDF
-
-```bash
-python /sessions/wizardly-charming-thompson/mnt/.skills/skills/docx/scripts/office/soffice.py --headless --convert-to pdf /sessions/wizardly-charming-thompson/mnt/outputs/seo-audit-[domain]-[date].docx --outdir /sessions/wizardly-charming-thompson/mnt/outputs/
-```
-
-### Deliver to the user
-
-Use `present_files` (if available) to surface both files, then follow up with computer:// links:
-
-```
-Your audit report is ready:
-[Download Word Doc](computer:///sessions/wizardly-charming-thompson/mnt/outputs/seo-audit-[domain]-[date].docx)
-[Download PDF](computer:///sessions/wizardly-charming-thompson/mnt/outputs/seo-audit-[domain]-[date].pdf)
-```
+Ne crée aucun fichier hors de `audits-seo/` pour cette étape. Le chat reste bref (format de l'étape 4, en français).
 
 ---
 

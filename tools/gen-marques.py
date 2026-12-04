@@ -171,36 +171,97 @@ def index_page():
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Les marques", "item": canon}]}]}
     return page(inner, title, desc, canon, og_image(brands[0]), jl)
 
+def _faq(qa):
+    return {"@type": "FAQPage", "inLanguage": "fr-FR", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
+
+def _faq_html(qa):
+    return '<section><h2>Questions fréquentes</h2>' + "".join(f'<h3>{e(q)}</h3><p>{e(a)}</p>' for q, a in qa) + '</section>'
+
+def _plural(n, s, p=None): return f"{n} {s if n == 1 else (p or s + 's')}"
+
 def catalogue_page():
+    import collections
     canon = SITE + "/catalogue/"
-    blocks = []
+    total = len(products)
+    by_brand = collections.OrderedDict((b["id"], [p for p in products if p["brand"] == b["id"]]) for b in brands)
+    cat_count = collections.Counter(p["cat"] for p in products)
+    cat_brands = collections.defaultdict(collections.Counter)
+    for p in products: cat_brands[p["cat"]][p["brand"]] += 1
+    bname = {b["id"]: b["name"] for b in brands}
+    skip = {x.lower() for x in bname.values()} | {"rye", "gramrode", "gm design", "cph lighting"}
+    des = collections.Counter(re.sub(r",\s*\d{4}$", "", p.get("designer", "")) for p in products if p.get("designer"))
+    top_des = [f"{d} ({n})" for d, n in des.most_common(30) if d.lower() not in skip][:5]
+    brands_txt = ", ".join(f"{bname[k]} ({len(v)})" for k, v in by_brand.items())
+    mc = [f"les {c.lower()} ({n})" for c, n in cat_count.most_common(5)]
+    top_cats = ", ".join(mc[:-1]) + " et " + mc[-1]
+    intro = (f"Le catalogue Scanideal rassemble {total} pièces de mobilier, de luminaires et de literie design de sept maisons danoises : {brands_txt}. "
+             f"Les catégories les plus représentées sont {top_cats}. Parmi les designers les plus présents, on trouve {', '.join(top_des)}, avec le nombre de pièces entre parenthèses. "
+             "Chaque fiche du catalogue interactif donne les finitions, les dimensions et les matières de la pièce. Les prix et les délais ne sont pas publiés : ils sont communiqués sur demande, depuis la page Contact. "
+             "Scanideal, agent commercial de ces fabricants en France, établit les chiffrages et suit chaque projet avec la marque concernée.")
+    cats_html = "".join(f'<div><h3>{e(c)}</h3><p>{_plural(n, "pièce")} : ' + ", ".join(f'{e(bname[k])} ({v})' for k, v in cat_brands[c].most_common()) + '.</p></div>' for c, n in cat_count.most_common())
+    brand_blocks = []
     for b in brands:
-        prods = [p for p in products if p["brand"] == b["id"]]
-        cats = {}
-        for p in prods: cats[p["cat"]] = cats.get(p["cat"], 0) + 1
+        prods = by_brand[b["id"]]; cats = collections.Counter(p["cat"] for p in prods)
         chips = "".join(f"<li>{e(c)} <small>({k})</small></li>" for c, k in cats.items())
-        blocks.append(f'<div><h2><a href="/marques/{SLUG[b["id"]]}/" style="text-decoration:none">{e(b["name"])}</a></h2><p>{e(b["tagline"])}. {len(prods)} pièce{"s" if len(prods) > 1 else ""} au catalogue.</p><ul class="chips">{chips}</ul><p style="margin-top:16px"><a href="/marques/{SLUG[b["id"]]}/">Voir la fiche {e(b["name"])}</a></p></div>')
-    inner = f'''<div class="w"><section style="padding-top:clamp(48px,7vw,96px)"><p class="eyebrow">Catalogue</p><h1>Mobilier et luminaires design danois</h1><p class="lead">{len(products)} pièces de sept maisons danoises, représentées en France par Scanideal.</p>
+        brand_blocks.append(f'<div><h3><a href="/marques/{SLUG[b["id"]]}/" style="text-decoration:none">{e(b["name"])}</a></h3><p>{e(b["tagline"])}. {_plural(len(prods), "pièce")} au catalogue.</p><ul class="chips">{chips}</ul><p style="margin-top:16px"><a href="/marques/{SLUG[b["id"]]}/">Voir la fiche {e(b["name"])}</a></p></div>')
+    news = [p for p in products if p.get("news")]
+    news_html = "".join(f'<li>{e(p["name"])} <small>· {e(bname[p["brand"]])}' + (f', {e(re.sub(r",\s*\d{4}$", "", p["designer"]))}' if p.get("designer") else "") + '</small></li>' for p in news)
+    steps = ["Recherchez une pièce ou un designer, ou filtrez par marque et par catégorie.",
+             "Ouvrez la fiche d'une pièce pour voir ses finitions, ses dimensions et sa fiche technique.",
+             "Choisissez la finition et ajoutez la pièce à votre sélection.",
+             "Dans « Ma sélection », cliquez sur « Demander documentation et conditions » : la liste des pièces est reprise dans le message du formulaire de contact."]
+    steps_html = "<ol>" + "".join(f"<li>{e(s)}</li>" for s in steps) + "</ol>"
+    qa = [("Combien de pièces compte le catalogue Scanideal ?", f"Le catalogue compte {total} pièces de sept marques danoises : {brands_txt}."),
+          ("Quelles catégories de produits le catalogue propose-t-il ?", "Il propose les catégories suivantes, avec le nombre de pièces : " + ", ".join(f"{c.lower()} ({n})" for c, n in cat_count.most_common()) + "."),
+          ("Les prix sont-ils indiqués dans le catalogue ?", "Non. Les prix et les délais sont communiqués sur demande : décrivez votre besoin depuis la page Contact et Scanideal établit un chiffrage."),
+          ("Comment demander un chiffrage pour plusieurs pièces ?", "Ajoutez les pièces à votre sélection dans le catalogue interactif, puis demandez la documentation et les conditions : la liste est reprise dans le message du formulaire de contact."),
+          ("Quelles marques proposent des luminaires ou de la literie ?", f"Les luminaires sont ceux de CPH Lighting ({len(by_brand['cph'])} pièces). La literie et les lits sont ceux de Rye Sleep ({len(by_brand['rye'])} pièces).")]
+    inner = f'''<div class="w"><section style="padding-top:clamp(48px,7vw,96px)"><p class="eyebrow">Catalogue</p><h1>Mobilier et luminaires design danois</h1><p class="lead">{total} pièces de sept maisons danoises, représentées en France par Scanideal.</p>
 <a class="btn" href="/">Ouvrir le catalogue interactif</a></section>
-<section><div class="grid">{"".join(blocks)}</div></section></div>'''
+<section><h2>Que contient le catalogue Scanideal ?</h2><p style="max-width:820px">{e(intro)}</p></section>
+<section><h2>Le catalogue par catégorie</h2><div class="grid">{cats_html}</div></section>
+<section><h2>Le catalogue par marque</h2><div class="grid">{"".join(brand_blocks)}</div></section>
+<section><h2>Les nouveautés du catalogue</h2><p style="max-width:820px">{_plural(len(news), "pièce")} récemment ajoutée{"s" if len(news) > 1 else ""} :</p><ul class="plist">{news_html}</ul></section>
+<section><h2>Comment utiliser le catalogue interactif ?</h2><div style="max-width:820px">{steps_html}</div></section>
+{_faq_html(qa)}</div>'''
     title = "Catalogue mobilier et luminaires design danois | Scanideal"
-    desc = f"Catalogue Scanideal : {len(products)} pièces de mobilier, luminaires et literie design danois, de sept maisons représentées en France."
+    desc = f"Catalogue Scanideal : {total} pièces de mobilier, luminaires et literie design danois de sept maisons, par catégorie et par marque. Prix sur demande."
     jl = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}},
+        dict(_faq(qa), **{"@id": canon + "#faq"}),
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Catalogue", "item": canon}]}]}
     return page(inner, title, desc, canon, og_image(brands[0]), jl)
 
 def contact_page():
     canon = SITE + "/contact/"
+    qa = [("Comment contacter Scanideal ?", "Par e-mail à info@scanideal.com, par téléphone au 06 76 77 55 33, ou depuis le formulaire de contact du site (menu Contact). Scanideal est installée à Champagne-sur-Seine (77) et intervient dans toute la France."),
+          ("Comment obtenir un chiffrage ou des échantillons ?", "Décrivez votre besoin (collections, finitions, échantillons, conditions revendeurs). Scanideal établit un chiffrage et, si cela est pertinent pour votre projet, peut fournir des échantillons, puis suit le projet avec le fabricant jusqu'à l'installation."),
+          ("Les prix sont-ils publiés sur le site ?", "Non. Les prix et les délais sont communiqués sur demande, après une demande de chiffrage."),
+          ("À qui s'adresse Scanideal ?", "Aux revendeurs (showrooms), aux architectes d'intérieur pour leurs projets résidentiels et contract, ainsi qu'aux collectivités et aux entreprises : éducation, bureaux et lieux publics."),
+          ("Dans quelle zone Scanideal intervient-elle ?", "Scanideal intervient dans toute la France, depuis son siège de Champagne-sur-Seine, en Seine-et-Marne.")]
+    steps = ["Vous décrivez votre besoin : collections, finitions, échantillons, conditions revendeurs.",
+             "Scanideal présente les collections et conseille sur les finitions.",
+             "Scanideal établit un chiffrage.",
+             "Si cela est pertinent pour votre projet, des échantillons peuvent vous être fournis.",
+             "Scanideal suit le projet avec le fabricant jusqu'à l'installation, partout en France."]
+    intro = ("Pour contacter Scanideal, écrivez à info@scanideal.com ou appelez le 06 76 77 55 33. Scanideal SARL est l'agent commercial en France de sept maisons danoises de mobilier et de luminaires design : "
+             + ", ".join(b["name"] for b in brands) + ". Elle s'adresse aux revendeurs, aux architectes d'intérieur, aux collectivités et aux entreprises, dans toute la France. "
+             "Une demande peut porter sur une collection, une finition, un échantillon, un chiffrage ou les conditions revendeurs. Les prix et les délais ne sont pas publiés : ils sont communiqués sur demande. "
+             "Scanideal répond personnellement à chaque demande.")
+    brand_list = "".join(f'<li><a href="/marques/{SLUG[b["id"]]}/">{e(b["name"])}</a> : {e(b["tagline"])}</li>' for b in brands)
     inner = '''<div class="w"><section style="padding-top:clamp(48px,7vw,96px)"><p class="eyebrow">Contact</p><h1>Parlons de votre projet</h1><p class="lead">Un interlocuteur unique en France pour sept maisons danoises.</p>
 <div class="grid" style="margin-top:48px"><div><h2 style="font-size:28px">Coordonnées</h2><p>Scanideal SARL<br>100 rue Grande<br>77430 Champagne-sur-Seine</p><p>Téléphone : <a href="tel:+33676775533">06 76 77 55 33</a><br>E-mail : <a href="mailto:info@scanideal.com">info@scanideal.com</a><br>Instagram : <a href="https://www.instagram.com/scanideal">@scanideal</a></p><p>Zone d'intervention : France entière.<br>SIREN 489 193 987, RCS Melun.</p></div>
-<div><h2 style="font-size:28px">Comment ça se passe</h2><p>Décrivez votre besoin par e-mail ou par téléphone : collections, finitions, conditions revendeurs. Scanideal présente les collections, conseille sur les finitions, établit un chiffrage et, si cela est pertinent pour votre projet, peut fournir des échantillons, puis suit le projet avec le fabricant jusqu'à l'installation.</p><a class="btn" href="mailto:info@scanideal.com">Écrire à Scanideal</a> <a class="btn" style="background:none;color:#1C1B19;border:1px solid #1C1B19" href="/">Formulaire de contact</a></div></div></section></div>
-<form name="newsletter" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="email"><input name="bot-field"></form>
-<form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="name"><input name="email"><input name="company"><input name="profile"><textarea name="message"></textarea><input name="bot-field"></form>'''
+<div><h2 style="font-size:28px">Écrire à Scanideal</h2><p>Décrivez votre besoin par e-mail ou par téléphone. Vous pouvez aussi utiliser le formulaire de contact : ouvrez le site et choisissez « Contact » dans le menu.</p><a class="btn" href="mailto:info@scanideal.com">Écrire à Scanideal</a> <a class="btn" style="background:none;color:#1C1B19;border:1px solid #1C1B19" href="/">Ouvrir le site</a></div></div></section>''' + f'''
+<section><h2>Comment contacter Scanideal ?</h2><p style="max-width:820px">{e(intro)}</p></section>
+<section><h2>Comment se déroule une demande ?</h2><div style="max-width:820px"><ol>{"".join(f"<li>{e(s)}</li>" for s in steps)}</ol></div></section>
+<section><h2>Les marques représentées</h2><ul class="plist" style="columns:1">{brand_list}</ul><p style="margin-top:24px"><a href="/marques/">Voir toutes les marques</a> · <a href="/catalogue/">Parcourir le catalogue</a></p></section>
+{_faq_html(qa)}</div>
+''' + '<form name="newsletter" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="email"><input name="bot-field"></form>\n<form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="name"><input name="email"><input name="company"><input name="profile"><textarea name="message"></textarea><input name="bot-field"></form>\n'
     title = "Contact Scanideal | Agent des marques danoises en France"
     desc = "Contactez Scanideal, agent commercial de sept maisons danoises de mobilier et luminaires en France : chiffrage, finitions, conditions revendeurs."
     jl = {"@context": "https://schema.org", "@graph": [
         {"@type": "ContactPage", "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}, "about": ORG},
+        dict(_faq(qa), **{"@id": canon + "#faq"}),
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Contact", "item": canon}]}]}
     return page(inner, title, desc, canon, og_image(brands[0]), jl)
 

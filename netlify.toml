@@ -17,3 +17,23 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
+# Cache long pour les fichiers statiques qui changent rarement.
+# Polices et bibliothèques : le nom de fichier porte la version, un an et « immutable » suffisent
+# (si un fichier change, le renommer). Images et vidéos : mêmes noms réutilisables, donc 7 jours
+# (une photo remplacée sous le même nom met jusqu'à 7 jours à se mettre à jour chez un visiteur déjà venu).
+# Les pages HTML gardent le réglage par défaut de Netlify (revalidation à chaque visite).
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

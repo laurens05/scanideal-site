@@ -5,6 +5,7 @@ Site vitrine B2B de Scanideal SARL, agent commercial en France de sept maisons d
 ## Structure
 - `Scanideal v2.dc.html` : application du catalogue (accueil, catalogue, marques, contact…). Le HTML est rendu côté navigateur.
 - `marques/`, `catalogue/`, `contact/`, `mentions-legales/`, `llms.txt` : fichiers générés par `python3 tools/gen-marques.py` (à relancer après toute modification des marques ou produits ; régénère aussi `sitemap.xml`).
+- Bloc `#prerender` dans `Scanideal v2.dc.html` (entre les repères `PRERENDER:START` et `PRERENDER:END`) : contenu de l'accueil en HTML simple pour les lecteurs sans JavaScript, masqué pour les visiteurs avec JavaScript. Généré par `node tools/prerender-home.js` (après `python3 tools/gen-marques.py`, nécessite `npm i playwright`) ; à relancer quand le contenu de l'accueil change (marques, nouveautés, pièces choisies, articles, FAQ). Ne pas le modifier à la main.
 - `netlify.toml` : redirection de l'accueil et en-têtes de sécurité (CSP, etc.).
 - `fonts/`, `vendor/` : polices et bibliothèques auto-hébergées.
 

@@ -214,6 +214,35 @@ def legal_page():
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Mentions légales", "item": canon}]}]}
     return page(inner, title, desc, canon, og_image(brands[0]), jl)
 
+def llms_txt():
+    """llms.txt : guide pour les moteurs d'IA (https://llmstxt.org), généré à partir des données du catalogue."""
+    n_all = len(products)
+    lines = [
+        "# Scanideal", "",
+        "> Agent commercial en France de sept maisons danoises de mobilier et de luminaires design, pour revendeurs, architectes d'intérieur et collectivités.", "",
+        "Scanideal SARL, basée à Champagne-sur-Seine (Seine-et-Marne), présente les collections, conseille sur les finitions, établit les chiffrages et suit chaque projet avec le fabricant jusqu'à l'installation, dans toute la France. Prix et délais sur demande.", "",
+        "## Pages principales", "",
+        f"- [Accueil]({SITE}/): présentation de Scanideal, des sept marques représentées, des nouveautés et des questions fréquentes.",
+        f"- [Les marques]({SITE}/marques/): les sept maisons danoises représentées en France, avec leur gamme et leur nombre de pièces.",
+        f"- [Catalogue]({SITE}/catalogue/): {n_all} pièces de mobilier, luminaires et literie, classées par marque et par catégorie.",
+        f"- [Contact]({SITE}/contact/): coordonnées, zone d'intervention et déroulé d'une demande de chiffrage.", "",
+        "## Marques représentées", ""]
+    for b in brands:
+        n = len([x for x in products if x["brand"] == b["id"]])
+        cats = b["cats"].rstrip(".")
+        cats = cats[:1].lower() + cats[1:]
+        lines.append(f"- [{b['name']}]({SITE}/marques/{SLUG[b['id']]}/): {b['tagline']}. {n} pièce{'s' if n > 1 else ''} : {cats}.")
+    lines += ["", "## Informations légales", "",
+        f"- [Mentions légales et données personnelles]({SITE}/mentions-legales/): éditeur, hébergeur, traitement des données personnelles, droits RGPD, cookies et services tiers.", "",
+        "## Faits clés", "",
+        "- Éditeur : Scanideal SARL, SIREN 489 193 987, RCS Melun.",
+        "- Adresse : 100 rue Grande, 77430 Champagne-sur-Seine, France.",
+        "- Contact : info@scanideal.com, téléphone 06 76 77 55 33.",
+        "- Zone d'intervention : France entière.",
+        "- Clientèle : revendeurs (showrooms), architectes d'intérieur, collectivités et entreprises (éducation, bureaux, lieux publics).",
+        "- Statut : agent commercial des fabricants ; les demandes de chiffrage et d'échantillons se font par la page Contact.", ""]
+    return "\n".join(lines)
+
 def write(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, "w", encoding="utf-8").write(content)
@@ -225,6 +254,7 @@ write(f"{ROOT}/marques/index.html", index_page())
 write(f"{ROOT}/catalogue/index.html", catalogue_page())
 write(f"{ROOT}/contact/index.html", contact_page())
 write(f"{ROOT}/mentions-legales/index.html", legal_page())
+write(f"{ROOT}/llms.txt", llms_txt())
 
 today = datetime.date.today().isoformat()
 urls = [SITE + "/", SITE + "/marques/", SITE + "/catalogue/", SITE + "/contact/", SITE + "/mentions-legales/"] + [f"{SITE}/marques/{SLUG[b['id']]}/" for b in brands]

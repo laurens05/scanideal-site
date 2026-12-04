@@ -93,6 +93,8 @@ def page(inner, title, desc, canon, og_img, jsonld, og_alt=""):
 </html>
 """
 
+# Accroches « citables » (blocs autonomes de 130 à 170 mots), rédigées à partir des données du catalogue.
+ACCROCHES = json.load(open(os.path.join(ROOT, "tools/accroches-marques.json"), encoding="utf-8"))
 ORG = {"@id": SITE + "/#organization"}
 SAMPLES = "Depuis la page Contact : décrivez votre besoin. Scanideal établit un chiffrage et, si cela est pertinent pour votre projet, peut fournir des échantillons, puis suit le projet avec le fabricant jusqu'à l'installation."
 def brand_faq(b, n):
@@ -113,6 +115,9 @@ def brand_page(b):
 <p style="margin-top:32px">{e(b["desc"])}</p><p><strong style="font-weight:500">Gamme :</strong> {e(b["cats"])}</p>
 <a class="btn" href="/">Ouvrir le catalogue interactif</a> <a class="btn" style="background:none;color:#1C1B19;border:1px solid #1C1B19" href="/contact/">Nous contacter</a></div>
 <img src="{ea(url(b["img"]))}" alt="{ea(b["name"])}, {ea(b["tagline"].lower())}" width="1400" height="1050" fetchpriority="high"></div></div>''')
+    cite = ACCROCHES.get(b["id"])
+    if cite:
+        h.append(f'<div class="w"><section><h2>Qui est {e(b["name"])} ?</h2><p style="max-width:820px">{e(cite["p"])}</p></section></div>')
     st = b.get("story")
     if st:
         h.append(f'<div class="w"><section><h2>{e(st["title"])}</h2><p style="max-width:820px">{e(st["lead"])}</p>')
@@ -144,7 +149,7 @@ def brand_page(b):
     img = og_image(b)
     jl = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}, "about": {"@id": canon + "#brand"}, "breadcrumb": {"@id": canon + "#breadcrumb"}, "primaryImageOfPage": img},
-        {"@type": "Brand", "@id": canon + "#brand", "name": b["name"], "description": b["desc"], "slogan": b["tagline"], "url": canon, "image": img},
+        {"@type": "Brand", "@id": canon + "#brand", "name": b["name"], "description": (ACCROCHES.get(b["id"]) or {}).get("p", b["desc"]), "slogan": b["tagline"], "url": canon, "image": img},
         {"@type": "FAQPage", "@id": canon + "#faq", "inLanguage": "fr-FR", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]},
         {"@type": "BreadcrumbList", "@id": canon + "#breadcrumb", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"},

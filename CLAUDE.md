@@ -4,7 +4,7 @@ Site vitrine B2B de Scanideal SARL, agent commercial en France de sept maisons d
 
 ## Structure
 - `Scanideal v2.dc.html` : application du catalogue (accueil, catalogue, marques, contact…). Le HTML est rendu côté navigateur.
-- `marques/`, `catalogue/`, `contact/`, `mentions-legales/` : pages statiques générées par `python3 tools/gen-marques.py` (à relancer après toute modification des marques ou produits ; régénère aussi `sitemap.xml`).
+- `marques/`, `catalogue/`, `contact/`, `mentions-legales/`, `llms.txt` : fichiers générés par `python3 tools/gen-marques.py` (à relancer après toute modification des marques ou produits ; régénère aussi `sitemap.xml`).
 - `netlify.toml` : redirection de l'accueil et en-têtes de sécurité (CSP, etc.).
 - `fonts/`, `vendor/` : polices et bibliothèques auto-hébergées.
 
@@ -21,7 +21,7 @@ Dépendances des scripts : `pip install -r .claude/skills/geo/requirements.txt`.
 Particularités à connaître pour interpréter les résultats :
 - L'accueil est une application JavaScript ; les pages `/marques/<marque>/`, `/catalogue/`, `/contact/` et `/mentions-legales/` sont du HTML statique lisible sans JavaScript.
 - Le site expose déjà des données structurées JSON-LD (Organization, WebSite, FAQPage, Brand, CollectionPage, ContactPage, BreadcrumbList).
-- `robots.txt` autorise tous les robots, `sitemap.xml` est déclaré. Il n'y a pas encore de `llms.txt`.
+- `robots.txt` autorise tous les robots, `sitemap.xml` est déclaré. `llms.txt` (guide pour les moteurs d'IA) est généré à la racine par `tools/gen-marques.py`, avec les pages et le sitemap.
 - Le site ne publie pas de tarifs (prix et délais sur demande).
 
 ## Audit SEO / GEO / AEO avec rapport Word et PDF (skill `seo-geo-aeo`)

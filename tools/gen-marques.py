@@ -51,7 +51,7 @@ section{padding-top:clamp(56px,8vw,112px)}.btn{display:inline-block;margin-top:1
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}.gal figure{margin:0}.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#EAE4DA}.gal figcaption{font-size:13px;color:#6B655C;margin-top:8px;line-height:1.5}
 .tl{display:grid;gap:22px;max-width:820px}.tl div{display:grid;grid-template-columns:110px 1fr;gap:20px}.tl b{font-family:'Newsreader',serif;font-weight:400;font-size:24px}.tl p{margin:0;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;margin:0;padding:0;list-style:none}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:900px;font-size:14px;line-height:1.55}caption{caption-side:top;text-align:left;font-size:13px;color:#6B655C;padding:0 0 14px}th,td{border-top:1px solid rgba(28,27,25,.14);padding:14px 18px 14px 0;vertical-align:top;text-align:left}thead th{border-top:0;border-bottom:1px solid #1C1B19;font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6B655C}tbody th{font-family:'Newsreader',serif;font-weight:400;font-size:19px}td.n{white-space:nowrap}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:900px;font-size:14px;line-height:1.55}caption{caption-side:top;text-align:left;font-size:13px;color:#6B655C;padding:0 0 14px}th,td{border-top:1px solid rgba(28,27,25,.14);padding:14px 18px 14px 0;vertical-align:top;text-align:left}thead th{border-top:0;border-bottom:1px solid #1C1B19;font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6B655C}tbody th{font-family:'Newsreader',serif;font-weight:400;font-size:19px}td.n{white-space:nowrap}.bc{font-size:12px;letter-spacing:.06em;color:#6B655C;padding:20px 0 0}.bc a{color:#6B655C}.dl{display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:12px 28px;font-size:15px;line-height:1.65;margin:0;max-width:900px}.dl dt{color:#6B655C;font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding-top:3px}.dl dd{margin:0}.btn.alt{background:none;color:#1C1B19;border:1px solid #1C1B19}.btn.alt:hover{background:#1C1B19;color:#F4F0E9}
 footer{margin-top:clamp(72px,9vw,128px);padding:48px 0;border-top:1px solid rgba(28,27,25,.14);font-size:14px;line-height:1.8;color:#4A453E}footer .w{display:flex;gap:40px;flex-wrap:wrap;justify-content:space-between}"""
 
 def page(inner, title, desc, canon, og_img, jsonld, og_alt="", robots="index, follow, max-image-preview:large"):
@@ -139,7 +139,7 @@ def brand_page(b):
     de = e(("de " if b["name"][0] not in "AEIOUY" else "d’") + b["name"])
     h.append(f'<div class="w"><section><h2>' + (f'La pièce {de} que nous présentons' if len(prods) == 1 else f'Les {len(prods)} pièces {de} que nous présentons') + '</h2>')
     for c, ps in cats.items():
-        h.append(f'<div class="cat">{e(c)}</div><ul class="plist">' + "".join(f'<li>{e(p["name"])}' + (f' <small>· {e(p["designer"])}</small>' if p.get("designer") else "") + '</li>' for p in ps) + '</ul>')
+        h.append(f'<div class="cat">{e(c)}</div><ul class="plist">' + "".join(f'<li><a href="{prod_url(p)}">{e(p["name"])}</a>' + (f' <small>· {e(p["designer"])}</small>' if p.get("designer") else "") + '</li>' for p in ps) + '</ul>')
     h.append('<p style="margin-top:32px">Finitions, dimensions et photos de chaque pièce sont disponibles dans le <a href="/">catalogue interactif</a>.</p></section></div>')
     gal = b.get("gallery") or []
     if gal:
@@ -226,7 +226,7 @@ def catalogue_page():
         chips = "".join(f"<li>{e(c)} <small>({k})</small></li>" for c, k in cats.items())
         brand_blocks.append(f'<div><h3><a href="/marques/{SLUG[b["id"]]}/" style="text-decoration:none">{e(b["name"])}</a></h3><p>{e(b["tagline"])}. {_plural(len(prods), "pièce")} au catalogue.</p><ul class="chips">{chips}</ul><p style="margin-top:16px"><a href="/marques/{SLUG[b["id"]]}/">Voir la fiche {e(b["name"])}</a></p></div>')
     news = [p for p in products if p.get("news")]
-    news_html = "".join(f'<li>{e(p["name"])} <small>· {e(bname[p["brand"]])}' + (f', {e(re.sub(r",\s*\d{4}$", "", p["designer"]))}' if p.get("designer") else "") + '</small></li>' for p in news)
+    news_html = "".join(f'<li><a href="{prod_url(p)}">{e(p["name"])}</a> <small>· {e(bname[p["brand"]])}' + (f', {e(re.sub(r",\s*\d{4}$", "", p["designer"]))}' if p.get("designer") else "") + '</small></li>' for p in news)
     steps = ["Recherchez une pièce ou un designer, ou filtrez par marque et par catégorie.",
              "Ouvrez la fiche d'une pièce pour voir ses finitions, ses dimensions et sa fiche technique.",
              "Choisissez la finition et ajoutez la pièce à votre sélection.",
@@ -330,6 +330,72 @@ def llms_txt():
         "- Statut : agent commercial des fabricants ; les demandes de chiffrage et d'échantillons se font par la page Contact.", ""]
     return "\n".join(lines)
 
+def prod_url(p): return f"/marques/{SLUG[p['brand']]}/{p['id']}/"
+_SIZES = {}
+def img_info(path):
+    """(chemin absolu, largeur, hauteur) d'une image locale du dépôt, ou None si absente."""
+    if not path or path.startswith("http"): return None
+    f = os.path.join(ROOT, path.lstrip("/"))
+    if not os.path.exists(f): return None
+    if f not in _SIZES:
+        from PIL import Image
+        _SIZES[f] = Image.open(f).size
+    return ("/" + path.lstrip("/"), *_SIZES[f])
+
+def _sent(t):
+    t = t.strip()
+    return t if t.endswith((".", "!", "?", "…")) else t + "."
+
+def product_page(p):
+    import collections
+    canon = f"{SITE}{prod_url(p)}"; b = next(x for x in brands if x["id"] == p["brand"]); bname = b["name"]; burl = f"{SITE}/marques/{SLUG[b['id']]}/"
+    m = re.match(r"^(.*?),\s*(\d{4})$", p["designer"]); designer, year = (m.group(1), m.group(2)) if m else (p["designer"], None)
+    studio = designer.lower() in {bname.lower(), "rye", "cph lighting", "gramrode", "gm design"}
+    who = "" if studio else (f"Dessin : {designer}" + (f", {year}" if year else ""))
+    main = img_info(p.get("img")); extras = [i for i in (img_info(x) for x in p.get("extra", [])) if i]
+    fin = ", ".join(p["finishes"])
+    parts = [f"{p['name']} est une pièce de la catégorie « {p['cat']} » de {bname}, représentée en France par Scanideal."]
+    if not studio: parts.append(f"Elle est dessinée par {designer}" + (f" ({year})" if year else "") + ".")
+    parts += [_sent(p["desc"]), f"Dimensions : {_sent(p['dims'])}", f"Matières : {_sent(p['mat'])}", f"Finitions proposées : {_sent(fin)}", "Les prix et les délais sont communiqués sur demande, depuis la page Contact."]
+    brief = " ".join(parts)
+    dl = [("Marque", f'<a href="/marques/{SLUG[b["id"]]}/">{e(bname)}</a>'), ("Catégorie", e(p["cat"]))]
+    if not studio: dl.append(("Designer", e(designer)))
+    if year: dl.append(("Année de création", e(year)))
+    dl += [("Dimensions", e(p["dims"])), ("Matières", e(p["mat"])), ("Finitions", e(fin))]
+    opts = ""
+    if p.get("opts") and (len(p["opts"]) > 1 or p["opts"][0]["values"] != p["finishes"]):
+        opts = '<section><h2>Choix possibles</h2><dl class="dl">' + "".join(f'<dt>{e(o["label"])}</dt><dd>{e(", ".join(o["values"]))}</dd>' for o in p["opts"]) + "</dl></section>"
+    gal = ""
+    if extras:
+        gal = '<section><h2>Autres vues</h2><div class="gal">' + "".join(f'<figure><img src="{ea(i[0])}" alt="{ea(p["name"])}, vue {n}" loading="lazy" width="{i[1]}" height="{i[2]}"></figure>' for n, i in enumerate(extras, 1)) + "</div></section>"
+    same = [q for q in products if q["brand"] == p["brand"] and q["cat"] == p["cat"] and q["id"] != p["id"]][:8] or [q for q in products if q["brand"] == p["brand"] and q["id"] != p["id"]][:6]
+    rel = ""
+    if same: rel = f'<section><h2>Autres pièces {"de la catégorie « " + e(p["cat"]) + " » " if any(q["cat"] == p["cat"] for q in same) else ""}chez {e(bname)}</h2><ul class="plist">' + "".join(f'<li><a href="{prod_url(q)}">{e(q["name"])}</a></li>' for q in same) + "</ul></section>"
+    img_tag = f'<img src="{ea(main[0])}" alt="{ea(p["name"])}, {ea(bname)}" width="{main[1]}" height="{main[2]}" fetchpriority="high" style="mix-blend-mode:multiply">' if main else ""
+    inner = f'''<div class="w"><nav class="bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/marques/">Les marques</a> › <a href="/marques/{SLUG[b["id"]]}/">{e(bname)}</a> › <span>{e(p["name"])}</span></nav>
+<div class="hero"><div><p class="eyebrow">{e(bname)} · {e(p["cat"])}</p><h1>{e(p["name"])}</h1>{f'<p class="lead">{e(who)}</p>' if who else ""}
+<p style="margin-top:28px"><a class="btn" href="/contact/">Demander un chiffrage</a> <a class="btn alt" href="/">Voir dans le catalogue interactif</a></p><p style="font-size:14px;color:#6B655C">Prix et délais sur demande.</p></div>{img_tag}</div>
+<section><h2>{e(p["name"])} en bref</h2><p style="max-width:820px">{e(brief)}</p></section>
+<section><h2>Caractéristiques</h2><dl class="dl">{"".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in dl)}</dl></section>
+{opts}{gal}{rel}</div>'''
+    t = f"{p['name']} | {bname} | Scanideal"
+    if len(t) > 62: t = f"{p['name']} | {bname}"
+    if len(t) > 62: t = p["name"][:60]
+    d = f"{p['name']}, {p['cat'].lower()} {bname}" + ("" if studio else f" dessiné(e) par {designer}") + ". " + _sent(p["desc"])
+    d = (d[:155].rsplit(" ", 1)[0] + "…") if len(d) > 158 else d
+    imgs = [SITE + x[0] for x in ([main] if main else []) + extras]
+    prod = {"@type": "Product", "@id": canon + "#product", "name": p["name"], "description": _sent(p["desc"]), "url": canon, "category": p["cat"], "material": p["mat"],
+            "brand": {"@type": "Brand", "@id": burl + "#brand", "name": bname, "url": burl},
+            "additionalProperty": ([{"@type": "PropertyValue", "name": "Designer", "value": designer}] if not studio else []) + [{"@type": "PropertyValue", "name": "Dimensions", "value": p["dims"]}, {"@type": "PropertyValue", "name": "Finitions", "value": fin}]}
+    if imgs: prod["image"] = imgs
+    jl = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "dateModified": DM, "@id": canon, "url": canon, "name": t, "description": d, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}, "mainEntity": {"@id": canon + "#product"}, "breadcrumb": {"@id": canon + "#breadcrumb"}},
+        prod,
+        {"@type": "BreadcrumbList", "@id": canon + "#breadcrumb", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Les marques", "item": SITE + "/marques/"},
+            {"@type": "ListItem", "position": 3, "name": bname, "item": burl}, {"@type": "ListItem", "position": 4, "name": p["name"], "item": canon}]}]}
+    return page(inner, t, d, canon, SITE + (main[0] if main else "/assets/scanideal-logo.png"), jl)
+
 def not_found_page():
     links = " · ".join(f'<a href="/marques/{SLUG[b["id"]]}/">{e(b["name"])}</a>' for b in brands)
     inner = f'''<div class="w"><section style="padding-top:clamp(48px,7vw,96px)"><p class="eyebrow">Erreur 404</p><h1>Cette page n'existe pas</h1><p class="lead">L'adresse saisie ne correspond à aucune page de Scanideal, ou la page a été déplacée.</p>
@@ -367,14 +433,16 @@ write(f"{ROOT}/contact/index.html", contact_page())
 write(f"{ROOT}/mentions-legales/index.html", legal_page())
 write(f"{ROOT}/llms.txt", llms_txt())
 write(f"{ROOT}/404.html", not_found_page())
+for _p in products:
+    write(f"{ROOT}{prod_url(_p)}index.html", product_page(_p))
 
 # Accueil : date = dernier changement de contenu de l'application (hors bloc pré-rendu, qui en est dérivé).
 _src = open(os.path.join(ROOT, "Scanideal v2.dc.html"), encoding="utf-8").read()
 page_date("/", re.sub(r"<!-- PRERENDER:START.*?<!-- PRERENDER:END -->", "", _src, flags=re.S))
-urls = [SITE + "/", SITE + "/marques/", SITE + "/catalogue/", SITE + "/contact/", SITE + "/mentions-legales/"] + [f"{SITE}/marques/{SLUG[b['id']]}/" for b in brands]
+urls = [SITE + "/", SITE + "/marques/", SITE + "/catalogue/", SITE + "/contact/", SITE + "/mentions-legales/"] + [f"{SITE}/marques/{SLUG[b['id']]}/" for b in brands] + [SITE + prod_url(p) for p in products]
 def _lastmod(u): return DATES[u.replace(SITE, "") or "/"]["date"]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-    f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{_lastmod(u)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>{'1.0' if u.endswith('.com/') else '0.8'}</priority>\n  </url>\n" for u in urls) + "</urlset>\n"
+    f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{_lastmod(u)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>{'1.0' if u.endswith('.com/') else ('0.6' if u.count('/') > 5 else '0.8')}</priority>\n  </url>\n" for u in urls) + "</urlset>\n"
 write(ROOT + "/sitemap.xml", sm)
 json.dump(DATES, open(DATES_FILE, "w", encoding="utf-8"), indent=1, ensure_ascii=False); open(DATES_FILE, "a").write("\n")
-print("pages:", len(brands) + 4, "urls sitemap:", len(urls))
+print("pages:", len(brands) + 4 + len(products), "urls sitemap:", len(urls))

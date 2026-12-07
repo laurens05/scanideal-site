@@ -51,18 +51,11 @@ section{padding-top:clamp(56px,8vw,112px)}.btn{display:inline-block;margin-top:1
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}.gal figure{margin:0}.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#EAE4DA}.gal figcaption{font-size:13px;color:#6B655C;margin-top:8px;line-height:1.5}
 .tl{display:grid;gap:22px;max-width:820px}.tl div{display:grid;grid-template-columns:110px 1fr;gap:20px}.tl b{font-family:'Newsreader',serif;font-weight:400;font-size:24px}.tl p{margin:0;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;margin:0;padding:0;list-style:none}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:900px;font-size:14px;line-height:1.55}caption{caption-side:top;text-align:left;font-size:13px;color:#6B655C;padding:0 0 14px}th,td{border-top:1px solid rgba(28,27,25,.14);padding:14px 18px 14px 0;vertical-align:top;text-align:left}thead th{border-top:0;border-bottom:1px solid #1C1B19;font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6B655C}tbody th{font-family:'Newsreader',serif;font-weight:400;font-size:19px}td.n{white-space:nowrap}
 footer{margin-top:clamp(72px,9vw,128px);padding:48px 0;border-top:1px solid rgba(28,27,25,.14);font-size:14px;line-height:1.8;color:#4A453E}footer .w{display:flex;gap:40px;flex-wrap:wrap;justify-content:space-between}"""
 
-def page(inner, title, desc, canon, og_img, jsonld, og_alt=""):
-    return f"""<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(title)}</title>
-<meta name="description" content="{ea(desc)}">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<link rel="canonical" href="{canon}">
+def page(inner, title, desc, canon, og_img, jsonld, og_alt="", robots="index, follow, max-image-preview:large"):
+    head_seo = (f"""<link rel="canonical" href="{canon}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scanideal">
 <meta property="og:locale" content="fr_FR">
@@ -71,14 +64,24 @@ def page(inner, title, desc, canon, og_img, jsonld, og_alt=""):
 <meta property="og:url" content="{canon}">
 <meta property="og:image" content="{og_img}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/fonts/newsreader-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+""" if canon else "")
+    ld_block = (f"""<script type="application/ld+json">
+{json.dumps(jsonld, ensure_ascii=False, indent=1)}
+</script>
+""" if jsonld else "")
+    return f"""<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{ea(desc)}">
+<meta name="robots" content="{robots}">
+{head_seo}<link rel="preload" href="/fonts/newsreader-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>{CSS}</style>
-<script type="application/ld+json">
-{json.dumps(jsonld, ensure_ascii=False, indent=1)}
-</script>
-</head>
+{ld_block}</head>
 <body>
 <header><div class="w"><a href="/"><img src="/assets/scanideal-logo.png" alt="Scanideal"></a>
 <nav aria-label="Navigation principale"><a href="/">Accueil</a><a href="/marques/">Les marques</a><a href="/catalogue/">Catalogue</a><a href="/contact/">Contact</a></nav></div></header>
@@ -158,11 +161,29 @@ def brand_page(b):
     ]}
     return slug, page("\n".join(h), title, desc, canon, img, jl)
 
+COMPARATIF = json.load(open(os.path.join(ROOT, "tools/comparatif-marques.json"), encoding="utf-8"))
+BESOINS = [("pour équiper un projet collectif (écoles, bureaux, lieux publics)", "savir"), ("pour une chambre", "rye"), ("pour l'éclairage", "cph"),
+           ("pour une entrée (patères, rangements)", "loca"), ("pour des tables, buffets et bureaux en bois massif", "naver"),
+           ("pour des classiques du design danois (chaises, fauteuils, canapés)", "fredericia"), ("pour une pièce à la frontière de l'art et du design", "viacph")]
+
+def comparatif_html():
+    bymap = {b["id"]: b for b in brands}
+    rows = ""
+    for b in brands:
+        c = COMPARATIF[b["id"]]; n = len([p for p in products if p["brand"] == b["id"]])
+        rows += (f'<tr><th scope="row"><a href="/marques/{SLUG[b["id"]]}/">{e(b["name"])}</a></th><td>{e(c["spec"])}</td><td class="n">{n}</td>'
+                 f'<td>{e(c["mat"])}</td><td>{e(c["fab"])}</td><td>{e(c["note"])}</td></tr>')
+    besoins = "".join(f'<li>{e(t[0].upper() + t[1:])} : <a href="/marques/{SLUG[k]}/">{e(bymap[k]["name"])}</a></li>' for t, k in BESOINS)
+    return ('''<section><h2>Comparer les sept marques</h2><p style="max-width:820px">Ce tableau compare les sept marques représentées par Scanideal : leur spécialité, le nombre de pièces au catalogue, les matières, le lieu de fabrication et les points à retenir. Les informations viennent des fiches de chaque marque. Les prix et les délais ne sont pas publiés : ils sont communiqués sur demande, depuis la page Contact.</p>
+<div class="tw"><table><caption>Comparatif des marques danoises représentées par Scanideal</caption><thead><tr><th scope="col">Marque</th><th scope="col">Spécialité</th><th scope="col">Pièces</th><th scope="col">Matières</th><th scope="col">Fabrication</th><th scope="col">À retenir</th></tr></thead><tbody>''' + rows + '''</tbody></table></div></section>
+<section><h2>Quelle marque choisir selon le besoin ?</h2><ul class="plist" style="columns:1">''' + besoins + "</ul></section>")
+
 def index_page():
     canon = SITE + "/marques/"
     cards = "".join(f'''<div><a href="/marques/{SLUG[b["id"]]}/" style="text-decoration:none"><img src="{ea(url(b["img"]))}" alt="{ea(b["name"])}" loading="lazy" width="800" height="600" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#EAE4DA;margin-bottom:16px"><h3>{e(b["name"])}</h3></a><p style="font-size:15px;margin:0 0 8px">{e(b["tagline"])}</p><p style="font-size:14px;color:#6B655C;margin:0">{len([p for p in products if p["brand"]==b["id"]])} pièces · {e(b["cats"])}</p></div>''' for b in brands)
     inner = f'''<div class="w"><section style="padding-top:clamp(48px,7vw,96px)"><p class="eyebrow">Les marques</p><h1>Sept maisons danoises</h1><p class="lead">Mobilier, luminaires et literie design, représentés en France par Scanideal.</p></section>
-<section><h2>Les sept marques que nous représentons</h2><div class="grid">{cards}</div></section></div>'''
+<section><h2>Les sept marques que nous représentons</h2><div class="grid">{cards}</div></section>
+{comparatif_html()}</div>'''
     desc = "Les sept maisons danoises représentées en France par Scanideal : Fredericia, Naver Collection, Loca, CPH Lighting, VIA Copenhagen, Rye Sleep et Savir Design."
     title = "Les marques danoises représentées en France | Scanideal"
     jl = {"@context": "https://schema.org", "@graph": [
@@ -309,6 +330,14 @@ def llms_txt():
         "- Statut : agent commercial des fabricants ; les demandes de chiffrage et d'échantillons se font par la page Contact.", ""]
     return "\n".join(lines)
 
+def not_found_page():
+    links = " · ".join(f'<a href="/marques/{SLUG[b["id"]]}/">{e(b["name"])}</a>' for b in brands)
+    inner = f'''<div class="w"><section style="padding-top:clamp(48px,7vw,96px)"><p class="eyebrow">Erreur 404</p><h1>Cette page n'existe pas</h1><p class="lead">L'adresse saisie ne correspond à aucune page de Scanideal, ou la page a été déplacée.</p>
+<a class="btn" href="/">Retour à l'accueil</a> <a class="btn" style="background:none;color:#1C1B19;border:1px solid #1C1B19" href="/catalogue/">Voir le catalogue</a> <a class="btn" style="background:none;color:#1C1B19;border:1px solid #1C1B19" href="/contact/">Nous contacter</a></section>
+<section><h2>Les marques représentées</h2><p style="max-width:820px">{links}</p></section>
+<section><h2>Vous cherchiez quelque chose de précis ?</h2><p style="max-width:820px">Écrivez-nous à <a href="mailto:info@scanideal.com">info@scanideal.com</a> ou appelez le <a href="tel:+33676775533">06 76 77 55 33</a> : Scanideal vous répond personnellement.</p></section></div>'''
+    return page(inner, "Page introuvable | Scanideal", "Cette page n'existe pas. Retrouvez le catalogue, les marques danoises représentées par Scanideal ou contactez-nous.", None, None, None, robots="noindex, follow")
+
 def write(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, "w", encoding="utf-8").write(content)
@@ -321,6 +350,7 @@ write(f"{ROOT}/catalogue/index.html", catalogue_page())
 write(f"{ROOT}/contact/index.html", contact_page())
 write(f"{ROOT}/mentions-legales/index.html", legal_page())
 write(f"{ROOT}/llms.txt", llms_txt())
+write(f"{ROOT}/404.html", not_found_page())
 
 today = datetime.date.today().isoformat()
 urls = [SITE + "/", SITE + "/marques/", SITE + "/catalogue/", SITE + "/contact/", SITE + "/mentions-legales/"] + [f"{SITE}/marques/{SLUG[b['id']]}/" for b in brands]

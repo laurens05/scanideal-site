@@ -1,0 +1,44 @@
+{
+ "fredericia": {
+  "spec": "Mobilier : chaises, fauteuils, canapés, tables, tabourets, poufs, rangements",
+  "mat": "Bois massif, cuirs, tissus",
+  "fab": "Danemark (Fredericia, Svendborg) ; certaines pièces en Lituanie ou en Lettonie",
+  "note": "Entreprise familiale fondée en 1911, certifiée B Corp et ISO 14001. Garantie jusqu'à 25 ans sur les modèles phares."
+ },
+ "naver": {
+  "spec": "Mobilier en bois massif : tables, rangements, tables basses, chaises, bureaux",
+  "mat": "Bois massif, cuir, acier, Corian®",
+  "fab": "Danemark",
+  "note": "Née en 1995 de la collaboration d'Aksel Kjersgaard A/S et de Gramrode Møbelfabrik A/S ; attention portée à la réduction des chutes de bois."
+ },
+ "loca": {
+  "spec": "Patères, étagères et accessoires d'entrée, miroirs, tabourets",
+  "mat": "Bois massif (hêtre, chêne, noyer, teck, bambou…), Corian®",
+  "fab": "À la main à Haslev (Danemark)",
+  "note": "Patères KNAX fabriquées à la main depuis 1995 ; 30 ans en 2025."
+ },
+ "cph": {
+  "spec": "Luminaires : suspensions, lampes de table, lampadaires, appliques, spots, extérieur",
+  "mat": "Aluminium, acier, polyéthylène recyclable",
+  "fab": "Assemblés à Hjerting (Danemark), composants de sous-traitants danois",
+  "note": "Luminaires conçus pour durer dans les intérieurs privés et publics ; designers : Guglielmo Berchicci, Morten Flensted, Tom Stepp."
+ },
+ "rye": {
+  "spec": "Lits, tables de chevet, matelas, surmatelas, oreillers",
+  "mat": "Hêtre, chêne rouge et chêne blanc massifs",
+  "fab": "Sur commande à Ry (Danemark)",
+  "note": "Fondée en 2016, dans une tradition familiale d'ébénisterie (ateliers de 1981)."
+ },
+ "viacph": {
+  "spec": "Table d'appoint Hyperbel",
+  "mat": "Chêne massif certifié (48 lamelles), verre trempé",
+  "fab": "Danemark, par des artisans",
+  "note": "Red Dot Award 2026 et German Design Award 2027 (Excellent Product Design, Furniture)."
+ },
+ "savir": {
+  "spec": "Sièges et tables pour le collectif : écoles, bureaux, lieux publics",
+  "mat": "Polypropylène recyclé, bois certifié FSC, aluminium et acier recyclés",
+  "fab": "Danemark",
+  "note": "Une sélection de sièges est certifiée EU Ecolabel (licence DK/049/017)."
+ }
+}

@@ -37,3 +37,14 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# Fonction serveur : inscription à la newsletter (enregistrée dans Airtable, voir netlify/functions/newsletter.js).
+[functions]
+  directory = "netlify/functions"
+
+# Le code source des fonctions ne doit pas être servi comme un fichier du site.
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true

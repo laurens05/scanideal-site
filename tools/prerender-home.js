@@ -59,6 +59,14 @@ function build(blocks) {
   const brandLinks = {};
   const idx = fs.readFileSync(path.join(ROOT, 'marques/index.html'), 'utf8');
   for (const m of idx.matchAll(/<a href="(\/marques\/[a-z-]+\/)"[^>]*>(?:<img[^>]*>)?<h3>([^<]+)<\/h3>/g)) brandLinks[m[2].replace(/&amp;/g, '&')] = m[1];
+  const productLinks = {};
+  for (const b of fs.readdirSync(path.join(ROOT, 'marques'), { withFileTypes: true })) {
+    if (!b.isDirectory()) continue;
+    for (const p of fs.readdirSync(path.join(ROOT, 'marques', b.name), { withFileTypes: true })) {
+      const f = path.join(ROOT, 'marques', b.name, p.name, 'index.html'); if (!p.isDirectory() || !fs.existsSync(f)) continue;
+      const m = fs.readFileSync(f, 'utf8').match(/<h1>([^<]+)<\/h1>/); if (m) productLinks[m[1].replace(/&amp;/g, '&').replace(/&#x27;/g, "'")] = `/marques/${b.name}/${p.name}/`;
+    }
+  }
   const src = fs.readFileSync(FILE, 'utf8'); const ld = src.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   const org = ld ? (JSON.parse(ld[1])['@graph'] || []).find(x => x['@type'] === 'Organization') : null;
   const out = []; let list = [];
@@ -66,9 +74,9 @@ function build(blocks) {
   for (const b of blocks) {
     if (b.t === 'li') {
       const p = b.parts; let html;
-      const link = brandLinks[p[0]];
+      const link = p.length === 2 ? brandLinks[p[0]] : null;
       if (link) html = `<a href="${link}">${esc(p[0])}</a>` + (p[1] ? ' : ' + esc(p.slice(1).join(', ')) : '');
-      else if (p.length === 3) html = `${esc(p[1])} (${esc(p[0])}, ${esc(p[2])})`;
+      else if (p.length === 3) html = (productLinks[p[1]] ? `<a href="${productLinks[p[1]]}">${esc(p[1])}</a>` : esc(p[1])) + ` (${esc(p[0])}, ${esc(p[2])})`;
       else if (p[1] === '·') { const [cat, , date, title, ...rest] = p; html = `${esc(title || '')} (${esc(cat)}, ${esc(date)})` + (rest.length ? ' : ' + esc(rest.join(' ')) : ''); }
       else html = esc(p.join(' — '));
       list.push('<li>' + html + '</li>');

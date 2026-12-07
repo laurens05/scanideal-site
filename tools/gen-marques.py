@@ -2,7 +2,7 @@
 """Génère les pages statiques /marques/<slug>/ (SEO) à partir des données du site.
 Usage : python3 tools/gen-marques.py   (depuis la racine du dépôt)
 Relancer après toute modification des marques ou des produits dans « Scanideal v2.dc.html »."""
-import json, os, re, subprocess, html, tempfile, datetime
+import json, os, re, subprocess, html, tempfile, datetime, hashlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://scanideal.com"
 tmp = tempfile.mktemp(suffix=".json")
@@ -151,7 +151,7 @@ def brand_page(b):
     desc = meta_desc(b)
     img = og_image(b)
     jl = {"@context": "https://schema.org", "@graph": [
-        {"@type": "WebPage", "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}, "about": {"@id": canon + "#brand"}, "breadcrumb": {"@id": canon + "#breadcrumb"}, "primaryImageOfPage": img},
+        {"@type": "WebPage", "dateModified": DM, "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}, "about": {"@id": canon + "#brand"}, "breadcrumb": {"@id": canon + "#breadcrumb"}, "primaryImageOfPage": img},
         {"@type": "Brand", "@id": canon + "#brand", "name": b["name"], "description": (ACCROCHES.get(b["id"]) or {}).get("p", b["desc"]), "slogan": b["tagline"], "url": canon, "image": img},
         {"@type": "FAQPage", "@id": canon + "#faq", "inLanguage": "fr-FR", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]},
         {"@type": "BreadcrumbList", "@id": canon + "#breadcrumb", "itemListElement": [
@@ -187,7 +187,7 @@ def index_page():
     desc = "Les sept maisons danoises représentées en France par Scanideal : Fredericia, Naver Collection, Loca, CPH Lighting, VIA Copenhagen, Rye Sleep et Savir Design."
     title = "Les marques danoises représentées en France | Scanideal"
     jl = {"@context": "https://schema.org", "@graph": [
-        {"@type": "CollectionPage", "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}},
+        {"@type": "CollectionPage", "dateModified": DM, "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}},
         {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": b["name"], "url": f"{SITE}/marques/{SLUG[b['id']]}/"} for i, b in enumerate(brands)]},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Les marques", "item": canon}]}]}
     return page(inner, title, desc, canon, og_image(brands[0]), jl)
@@ -248,7 +248,7 @@ def catalogue_page():
     title = "Catalogue mobilier et luminaires design danois | Scanideal"
     desc = f"Catalogue Scanideal : {total} pièces de mobilier, luminaires et literie design danois de sept maisons, par catégorie et par marque. Prix sur demande."
     jl = {"@context": "https://schema.org", "@graph": [
-        {"@type": "CollectionPage", "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}},
+        {"@type": "CollectionPage", "dateModified": DM, "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}},
         dict(_faq(qa), **{"@id": canon + "#faq"}),
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Catalogue", "item": canon}]}]}
     return page(inner, title, desc, canon, og_image(brands[0]), jl)
@@ -281,7 +281,7 @@ def contact_page():
     title = "Contact Scanideal | Agent des marques danoises en France"
     desc = "Contactez Scanideal, agent commercial de sept maisons danoises de mobilier et luminaires en France : chiffrage, finitions, conditions revendeurs."
     jl = {"@context": "https://schema.org", "@graph": [
-        {"@type": "ContactPage", "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}, "about": ORG},
+        {"@type": "ContactPage", "dateModified": DM, "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}, "about": ORG},
         dict(_faq(qa), **{"@id": canon + "#faq"}),
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Contact", "item": canon}]}]}
     return page(inner, title, desc, canon, og_image(brands[0]), jl)
@@ -297,7 +297,7 @@ def legal_page():
     title = "Mentions légales et données personnelles | Scanideal"
     desc = "Mentions légales de Scanideal SARL : éditeur, hébergeur, propriété intellectuelle, traitement des données personnelles, droits RGPD, cookies et services tiers."
     jl = {"@context": "https://schema.org", "@graph": [
-        {"@type": "WebPage", "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}},
+        {"@type": "WebPage", "dateModified": DM, "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "fr-FR", "isPartOf": {"@id": SITE + "/#website"}},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Mentions légales", "item": canon}]}]}
     return page(inner, title, desc, canon, og_image(brands[0]), jl)
 
@@ -338,7 +338,23 @@ def not_found_page():
 <section><h2>Vous cherchiez quelque chose de précis ?</h2><p style="max-width:820px">Écrivez-nous à <a href="mailto:info@scanideal.com">info@scanideal.com</a> ou appelez le <a href="tel:+33676775533">06 76 77 55 33</a> : Scanideal vous répond personnellement.</p></section></div>'''
     return page(inner, "Page introuvable | Scanideal", "Cette page n'existe pas. Retrouvez le catalogue, les marques danoises représentées par Scanideal ou contactez-nous.", None, None, None, robots="noindex, follow")
 
+DM = "@@DATE_MODIFIEE@@"
+DATES_FILE = os.path.join(ROOT, "tools", "dates-pages.json")
+DATES = json.load(open(DATES_FILE, encoding="utf-8"))
+TODAY = os.environ.get("GEN_DATE") or datetime.date.today().isoformat()
+
+def page_date(key, signature):
+    """Date de dernière modification d'une page : conservée tant que son contenu (signature) ne change pas."""
+    h = hashlib.sha256(signature.encode("utf-8")).hexdigest()
+    ent = DATES.setdefault(key, {"date": TODAY, "hash": None})
+    if ent["hash"] is None: ent["hash"] = h          # première mesure : on garde la date de départ
+    elif ent["hash"] != h: ent["date"], ent["hash"] = TODAY, h
+    return ent["date"]
+
 def write(path, content):
+    if DM in content:
+        key = "/" + os.path.relpath(os.path.dirname(path), ROOT).replace(os.sep, "/") + "/"
+        content = content.replace(DM, page_date(key, content))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, "w", encoding="utf-8").write(content)
 
@@ -352,9 +368,13 @@ write(f"{ROOT}/mentions-legales/index.html", legal_page())
 write(f"{ROOT}/llms.txt", llms_txt())
 write(f"{ROOT}/404.html", not_found_page())
 
-today = datetime.date.today().isoformat()
+# Accueil : date = dernier changement de contenu de l'application (hors bloc pré-rendu, qui en est dérivé).
+_src = open(os.path.join(ROOT, "Scanideal v2.dc.html"), encoding="utf-8").read()
+page_date("/", re.sub(r"<!-- PRERENDER:START.*?<!-- PRERENDER:END -->", "", _src, flags=re.S))
 urls = [SITE + "/", SITE + "/marques/", SITE + "/catalogue/", SITE + "/contact/", SITE + "/mentions-legales/"] + [f"{SITE}/marques/{SLUG[b['id']]}/" for b in brands]
+def _lastmod(u): return DATES[u.replace(SITE, "") or "/"]["date"]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-    f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>{'1.0' if u.endswith('.com/') else '0.8'}</priority>\n  </url>\n" for u in urls) + "</urlset>\n"
+    f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{_lastmod(u)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>{'1.0' if u.endswith('.com/') else '0.8'}</priority>\n  </url>\n" for u in urls) + "</urlset>\n"
 write(ROOT + "/sitemap.xml", sm)
+json.dump(DATES, open(DATES_FILE, "w", encoding="utf-8"), indent=1, ensure_ascii=False); open(DATES_FILE, "a").write("\n")
 print("pages:", len(brands) + 4, "urls sitemap:", len(urls))

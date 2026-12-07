@@ -1,0 +1,50 @@
+{
+ "/": {
+  "date": "2026-12-04",
+  "hash": "9ad2da16747a1dedf31661b85ab3c8e8db7819f396f93850d8564db48f021d91"
+ },
+ "/marques/": {
+  "date": "2026-12-07",
+  "hash": "3f9ce5262e716c404f0dad8be9e2407c4f1a99293813692fd81cade449bfeafa"
+ },
+ "/catalogue/": {
+  "date": "2026-12-04",
+  "hash": "1bbe9e955ec52fd0a5a128c2d445431a4975567552df7a0cce3e06819db80c1e"
+ },
+ "/contact/": {
+  "date": "2026-12-04",
+  "hash": "77058f5f42f10999d63f22967efc7975b995465ad5e10d68d2fb2cd815f65c38"
+ },
+ "/mentions-legales/": {
+  "date": "2026-11-30",
+  "hash": "ca648af95f21116cc790a5a12089bb19b487024723b698e2d3f2da44144fb8e2"
+ },
+ "/marques/fredericia/": {
+  "date": "2026-12-04",
+  "hash": "a66d1fe3d08547ad670f2e69ce951c9fcdc0da90b11a5dcf4e72aa8fabefa6f4"
+ },
+ "/marques/naver-collection/": {
+  "date": "2026-12-04",
+  "hash": "97e013c0486e34326155988ebf0aa223013a55f1de4f8d5728fea814d5303803"
+ },
+ "/marques/loca/": {
+  "date": "2026-12-04",
+  "hash": "77aee2b2ec7e5df656339564a3720cd0a75e952d93fa167e6fb9ed5b3433aa7a"
+ },
+ "/marques/cph-lighting/": {
+  "date": "2026-12-04",
+  "hash": "f8074dbb001f004d443887181ea76ca4b9ee26c2d73bd31890b8001dd15c3385"
+ },
+ "/marques/rye-sleep/": {
+  "date": "2026-12-04",
+  "hash": "bb371d1bb2baa0387cb7b6802c52b7c3608a25dbbc98aceb0a7f48dcc3a3bbf0"
+ },
+ "/marques/via-copenhagen/": {
+  "date": "2026-12-04",
+  "hash": "5c244caa0beb2e5e2cee5bcce5c7e2c845d9cb5bcf9565b40bbc13bf2d463fe1"
+ },
+ "/marques/savir-design/": {
+  "date": "2026-12-04",
+  "hash": "a0e34f07068ed5c9c677f426dc7bfc0e0fd81b383137e47908dad4a05d9668d4"
+ }
+}

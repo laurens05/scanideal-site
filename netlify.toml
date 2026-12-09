@@ -48,3 +48,16 @@
   to = "/404.html"
   status = 404
   force = true
+
+# Scripts, données de travail (délais fabricants) et notes internes : non publics.
+[[redirects]]
+  from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/CLAUDE.md"
+  to = "/404.html"
+  status = 404
+  force = true

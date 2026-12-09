@@ -23,8 +23,8 @@ async function call(url, opts, timeoutMs = 8000) {
   try { return await fetch(url, { ...opts, signal: ctl.signal }); } finally { clearTimeout(t); }
 }
 
-exports.handler = async (event, context, deps) => {
-  deps = deps && typeof deps === 'object' ? deps : {};                       // 3e argument : injection pour les tests (Netlify y passe une fonction, ignorée)
+const handle = async (event, deps) => {
+  deps = deps || {};                                                          // injection pour les tests uniquement
   const doFetch = deps.fetch || call;
   const env = deps.env || process.env;
   if (event.httpMethod !== 'POST') return reply(405, { ok: false, error: 'method' });
@@ -63,3 +63,7 @@ exports.handler = async (event, context, deps) => {
     return reply(502, { ok: false, error: 'upstream' });
   }
 };
+
+// Signature à 2 paramètres obligatoire (Node 24 : un 3e paramètre est pris pour un callback et fait planter la fonction)
+exports.handler = async (event, context) => handle(event);
+exports.handle = handle;

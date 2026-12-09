@@ -38,7 +38,7 @@
   [headers.values]
     Cache-Control = "public, max-age=604800"
 
-# Fonctions serveur : newsletter et formulaire de contact (enregistrés dans Airtable, voir netlify/functions/).
+# Fonctions serveur : newsletter, formulaire de contact et PDF des délais (Airtable, voir netlify/functions/).
 [functions]
   directory = "netlify/functions"
 

@@ -53,7 +53,7 @@ const handle = async (event, deps) => {
   try {
     // typecast : crée l'option « Nouveau » / « Origine » si ces colonnes sont de type liste à choix unique
     const res = await doFetch(url, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ records: [{ fields }], typecast: true }) });
-    if (!res.ok) { console.error('contact: Airtable a répondu', res.status); let d = ''; try { const j = await res.json(); d = String((j && j.error && (j.error.message || j.error.type || j.error)) || '').slice(0, 200); } catch (x) {} return reply(502, { ok: false, error: 'upstream', status: res.status, detail: d }); } // DIAGNOSTIC TEMPORAIRE
+    if (!res.ok) { console.error('contact: Airtable a répondu', res.status); return reply(502, { ok: false, error: 'upstream' }); }
     return reply(200, { ok: true });
   } catch (e) {
     console.error('contact: appel Airtable impossible', e && e.name);

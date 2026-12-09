@@ -2,7 +2,7 @@
 /* Tests de la fonction netlify/functions/newsletter.js avec un faux Airtable (aucun appel réseau).
    Usage : node tools/test-newsletter.js */
 const assert = require('assert');
-const { handler } = require('../netlify/functions/newsletter.js');
+const { handle } = require('../netlify/functions/newsletter.js');
 const ENV = { AIRTABLE_TOKEN: 'patTEST.secret', AIRTABLE_BASE_ID: 'appABC123', AIRTABLE_TABLE: 'Newsletter' };
 const ev = (o = {}) => ({ httpMethod: 'POST', headers: { origin: 'https://scanideal.com' }, body: JSON.stringify({ email: 'jean@example.com' }), ...o });
 const resp = (status, json) => ({ ok: status >= 200 && status < 300, status, json: async () => json });
@@ -12,7 +12,7 @@ function fake(lookup, create) {
   f.calls = calls; return f;
 }
 let n = 0; const t = async (name, fn) => { try { await fn(); n++; console.log('  ok  ', name); } catch (e) { console.log('  ECHEC', name, '\n       ', e.message); process.exitCode = 1; } };
-const run = (e, f, env = ENV) => handler(e, {}, { fetch: f, env });
+const run = (e, f, env = ENV) => handle(e, { fetch: f, env });
 (async () => {
   await t('GET refusé (405)', async () => assert.equal((await run(ev({ httpMethod: 'GET' }), fake())).statusCode, 405));
   await t('origine étrangère refusée (403)', async () => assert.equal((await run(ev({ headers: { origin: 'https://evil.example' } }), fake())).statusCode, 403));

@@ -56,7 +56,7 @@ const handle = async (event, deps) => {
     if (safeName(env.AIRTABLE_FIELD_DATE)) fields[env.AIRTABLE_FIELD_DATE] = new Date().toISOString();
     if (safeName(env.AIRTABLE_FIELD_CONSENT)) fields[env.AIRTABLE_FIELD_CONSENT] = CONSENT_TEXT;
     const res = await doFetch(url, { method: 'POST', headers, body: JSON.stringify({ records: [{ fields }] }) });
-    if (!res.ok) { console.error('newsletter: Airtable a répondu', res.status); return reply(502, { ok: false, error: 'upstream', status: res.status }); }
+    if (!res.ok) { console.error('newsletter: Airtable a répondu', res.status); return reply(502, { ok: false, error: 'upstream' }); }
     return reply(200, { ok: true });
   } catch (e) {
     console.error('newsletter: appel Airtable impossible', e && e.name);

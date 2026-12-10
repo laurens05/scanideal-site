@@ -83,8 +83,13 @@ def test_airtable_error():
     try: c, out = sync(write_csv('ak3.csv', [list(r) for r in AK[:2]] + [['AK', 'AK 7777', 'Nouveau', 'New', '2027-02-01']]), '--appliquer'); assert c != 0 and '422' in out, out
     finally: FAIL['on'] = False
 
+def test_exporter():
+    p = os.path.join(tmp, 'ref.csv'); r = subprocess.run([sys.executable, SYNC, '--exporter', p, '--base', 'appTEST', '--table', 'tblTEST'], capture_output=True, text=True, env=ENV)
+    assert r.returncode == 0 and 'lignes exportées' in r.stdout, r.stdout + r.stderr
+    rows = list(csv.DictReader(open(p, encoding='utf-8'))); assert len(rows) == len(DB) and set(rows[0]) == {'Fabricant', 'Série', 'Désignation FR', 'Designation EN', 'Expédition'}
+
 for name, fn in [('simulation : rien n\'est écrit', test_simulation), ('table vide : 25 lignes créées par lots de 10', test_apply_empty), ('2e passage identique : aucune écriture', test_idempotent),
                  ('une date déplacée : 1 suppression + 1 création', test_one_moved), ('les lignes de l\'autre fabricant restent intactes', test_other_maker_untouched),
                  ('garde-fou : suppression massive refusée', test_guard_mass_delete), ('--forcer lève le garde-fou', test_force), ('« A TRADUIRE » refusé', test_a_traduire),
-                 ('CSV mélangeant deux fabricants refusé', test_mixed), ('erreur Airtable : arrêt avec le code HTTP', test_airtable_error)]: t(name, fn)
+                 ('CSV mélangeant deux fabricants refusé', test_mixed), ('erreur Airtable : arrêt avec le code HTTP', test_airtable_error), ('export de la table en CSV', test_exporter)]: t(name, fn)
 print('\n%d tests réussis.' % n); sys.exit(1 if fails else 0)

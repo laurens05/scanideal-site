@@ -4,6 +4,8 @@
 Usage :
   python3 tools/sync-delais.py FICHIER.csv --base appXXXX --table tblYYYY            (simulation, n'écrit rien)
   python3 tools/sync-delais.py FICHIER.csv --base appXXXX --table tblYYYY --appliquer (écrit dans Airtable)
+  python3 tools/sync-delais.py --exporter reference.csv --base appXXXX --table tblYYYY (exporte la table en CSV :
+      à passer à extract-delais.py --ref reference.csv pour réutiliser les désignations déjà en place)
 
 Le CSV contient les lignes d'UN fabricant (colonne Fabricant). Le script compare avec les lignes existantes
 de ce fabricant (clé : Série + Expédition) puis supprime les lignes disparues et crée les nouvelles :
@@ -42,7 +44,27 @@ def existing(base, table, maker):
         if not offset: return out
 
 
+def exporter(path, base, table):
+    """Exporte toute la table en CSV (sert de référence de traductions à extract-delais.py --ref)."""
+    out, offset = [], ''
+    while True:
+        q = {'pageSize': '100'}
+        if offset: q['offset'] = offset
+        url = f'{API}/{base}/{urllib.parse.quote(table)}?' + urllib.parse.urlencode(q) + ''.join('&fields%5B%5D=' + urllib.parse.quote(f) for f in FIELDS)
+        j = call('GET', url); out += j.get('records', []); offset = j.get('offset', '')
+        if not offset: break
+    with open(path, 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f, lineterminator='\n'); w.writerow(FIELDS)
+        for rec in out:
+            fl = rec.get('fields', {}); w.writerow([fl.get(k, '') for k in FIELDS])
+    print(f'{len(out)} lignes exportées vers {path}'); return 0
+
+
 def main(argv):
+    if '--exporter' in argv:
+        path = argv[argv.index('--exporter') + 1]; opt = lambda n: argv[argv.index(n) + 1] if n in argv else None
+        if not opt('--base') or not opt('--table'): raise SystemExit('--base et --table sont obligatoires')
+        return exporter(path, opt('--base'), opt('--table'))
     if not argv or argv[0].startswith('--'): raise SystemExit(__doc__)
     path = argv[0]; opt = lambda n: argv[argv.index(n) + 1] if n in argv else None
     base, table = opt('--base'), opt('--table'); apply, force = '--appliquer' in argv, '--forcer' in argv

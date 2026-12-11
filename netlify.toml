@@ -1,6 +1,26 @@
 [build]
   publish = "."
 
+# Ancienne URL encore indexée
+[[redirects]]
+  from = "/naver-collection"
+  to = "/marques/naver-collection/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/naver-collection/"
+  to = "/marques/naver-collection/"
+  status = 301
+  force = true
+
+# Le site est une application à page unique : /marques/* sert l'application
+# au lieu d'une erreur 404.
+[[redirects]]
+  from = "/marques/*"
+  to = "/Scanideal%20v2.dc.html"
+  status = 200
+
 [[redirects]]
   from = "/"
   to = "/Scanideal%20v2.dc.html"

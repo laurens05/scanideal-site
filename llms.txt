@@ -1,0 +1,35 @@
+# Scanideal
+
+> Agent commercial en France de sept maisons danoises de mobilier et de luminaires design, pour revendeurs, architectes d'intérieur et collectivités.
+
+Scanideal SARL, basée à Champagne-sur-Seine (Seine-et-Marne), présente les collections, conseille sur les finitions, établit les chiffrages et suit chaque projet avec le fabricant jusqu'à l'installation, dans toute la France. Prix et délais sur demande.
+
+## Pages principales
+
+- [Accueil](https://scanideal.com/): présentation de Scanideal, des sept marques représentées, des nouveautés et des questions fréquentes.
+- [Les marques](https://scanideal.com/marques/): les sept maisons danoises représentées en France, avec leur gamme et leur nombre de pièces.
+- [Catalogue](https://scanideal.com/catalogue/): 275 pièces de mobilier, luminaires et literie, classées par marque et par catégorie.
+- [Contact](https://scanideal.com/contact/): coordonnées, zone d'intervention et déroulé d'une demande de chiffrage.
+
+## Marques représentées
+
+- [Fredericia](https://scanideal.com/marques/fredericia/): Les classiques du modernisme danois. 128 pièces : chaises, fauteuils lounge, canapés, tables basses et d'appoint, tables, tabourets de bar, poufs, rangements.
+- [Naver Collection](https://scanideal.com/marques/naver-collection/): Le bois massif, travaillé avec précision. 61 pièces : tables à manger et tables basses, buffets et vitrines, bureaux, chaises, fauteuils et tabourets de bar.
+- [Loca](https://scanideal.com/marques/loca/): Le design fonctionnel, fabriqué de A à Z au Danemark. 17 pièces : patères, étagères à chaussures et à chapeaux, miroirs, tabourets et accessoires de rangement.
+- [CPH Lighting](https://scanideal.com/marques/cph-lighting/): La lumière danoise, pour la maison et le collectif. 18 pièces : suspensions, lampes de table, lampadaires, appliques, spots et luminaires d'extérieur.
+- [Rye Sleep](https://scanideal.com/marques/rye-sleep/): Le sommeil, selon les Danois. 15 pièces : lits, tables de chevet, matelas, surmatelas et oreillers.
+- [VIA Copenhagen](https://scanideal.com/marques/via-copenhagen/): Quelque part entre l'art et le mobilier. 1 pièce : table d'appoint Hyperbel en chêne massif.
+- [Savir Design](https://scanideal.com/marques/savir-design/): Le design danois pour le collectif. 35 pièces : chaises, fauteuils, tabourets, bancs et tables pour le collectif et l'éducation.
+
+## Informations légales
+
+- [Mentions légales et données personnelles](https://scanideal.com/mentions-legales/): éditeur, hébergeur, traitement des données personnelles, droits RGPD, cookies et services tiers.
+
+## Faits clés
+
+- Éditeur : Scanideal SARL, SIREN 489 193 987, RCS Melun.
+- Adresse : 100 rue Grande, 77430 Champagne-sur-Seine, France.
+- Contact : info@scanideal.com, téléphone 06 76 77 55 33.
+- Zone d'intervention : France entière.
+- Clientèle : revendeurs (showrooms), architectes d'intérieur, collectivités et entreprises (éducation, bureaux, lieux publics).
+- Statut : agent commercial des fabricants ; les demandes de chiffrage et d'échantillons se font par la page Contact.

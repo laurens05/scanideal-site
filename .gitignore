@@ -1,0 +1,3 @@
+# Rapports d'audit générés localement (ne pas publier : le dossier racine est servi tel quel par Netlify)
+audits-seo/
+.geo-audits/

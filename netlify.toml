@@ -25,3 +25,59 @@
   from = "/"
   to = "/Scanideal%20v2.dc.html"
   status = 200
+
+# En-têtes de sécurité appliqués à toutes les pages.
+# Le moteur de la page (support.js, Babel) utilise new Function : 'unsafe-eval' est donc nécessaire.
+# Le hash sha256 autorise le script en ligne de carte-france.html ; à recalculer si ce script change.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-UWni7lxPouDHOGt6dBK+GQuHDuJmFYyl7uafO/etp6U='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://scanideal1.netlify.app https://images.unsplash.com; connect-src 'self' https://cdn.jsdelivr.net; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
+# Cache long pour les fichiers statiques qui changent rarement.
+# Polices et bibliothèques : le nom de fichier porte la version, un an et « immutable » suffisent
+# (si un fichier change, le renommer). Images et vidéos : mêmes noms réutilisables, donc 7 jours
+# (une photo remplacée sous le même nom met jusqu'à 7 jours à se mettre à jour chez un visiteur déjà venu).
+# Les pages HTML gardent le réglage par défaut de Netlify (revalidation à chaque visite).
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# Fonctions serveur : newsletter, formulaire de contact et PDF des délais (Airtable, voir netlify/functions/).
+[functions]
+  directory = "netlify/functions"
+
+# Le code source des fonctions ne doit pas être servi comme un fichier du site.
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Scripts, données de travail (délais fabricants) et notes internes : non publics.
+[[redirects]]
+  from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/CLAUDE.md"
+  to = "/404.html"
+  status = 404
+  force = true

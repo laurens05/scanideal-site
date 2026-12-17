@@ -1,7 +1,7 @@
 {
  "/": {
-  "date": "2026-12-09",
-  "hash": "878ef9a4cd33fe7a046919d5f998bee3501d32b164633db6e4c4bd27478024cc"
+  "date": "2026-12-17",
+  "hash": "47b94502c1c2fbb9ca346ed2f68d7b1bd1b579af630fc17a843b2321cd49b62d"
  },
  "/marques/": {
   "date": "2026-12-09",
@@ -57,11 +57,11 @@
  },
  "/marques/fredericia/pioneer-stool/": {
   "date": "2026-12-17",
-  "hash": "e153c12796e36cb248dc7c5e268f297a5196e9d4b2884b70b488596a29b6422f"
+  "hash": "334bc5a59594d20e12d1acb4e2c0d183c95b0e4f98c118b0b6dd9dcaf2d42df5"
  },
  "/marques/fredericia/j39/": {
   "date": "2026-12-17",
-  "hash": "d18fdf9274a1a45d032ca682a0955637cc05b1bc55c62ebaf712b77620e3861c"
+  "hash": "f3618556a1b6a120ff8da9583dd758f8025eea5bf2ab7b789b181a64c5bd6292"
  },
  "/marques/fredericia/j39-upholstered/": {
   "date": "2026-12-17",
@@ -273,7 +273,7 @@
  },
  "/marques/fredericia/trisse-stool/": {
   "date": "2026-12-17",
-  "hash": "04d2de0a0ce1020c52c46e5edf0cc27e44e952fe8edf6c2648a57bde9c1cc21a"
+  "hash": "9f9a118765f454f8866b465a6791755521aac88f43a7b1f968433b0d7e6cbf50"
  },
  "/marques/fredericia/trisse-tables/": {
   "date": "2026-12-17",
@@ -281,7 +281,7 @@
  },
  "/marques/fredericia/nd09/": {
   "date": "2026-12-17",
-  "hash": "65451fca7aa490688d0e79b3ec8313026f2a5ec5eb3da6a0e7512edd4e043778"
+  "hash": "4717c5757f42d81568af991021ac61974767e68754f891dc8c5b6507c5d4b98b"
  },
  "/marques/fredericia/a-chair/": {
   "date": "2026-12-17",
@@ -489,7 +489,7 @@
  },
  "/marques/fredericia/jg-table/": {
   "date": "2026-12-17",
-  "hash": "5b777910989324f93734af9e89500f1ae6cee17a5f9e696d56979f11863e49ed"
+  "hash": "7f04054dab552b03c9a4d2bf9163d760cd6eb75f80b04982c08ce3c32def3d04"
  },
  "/marques/fredericia/jg-coffee/": {
   "date": "2026-12-17",
@@ -505,15 +505,15 @@
  },
  "/marques/fredericia/insula/": {
   "date": "2026-12-17",
-  "hash": "d9f69e0b62569c9159197c753eb180bf512934f1944e0dc271a5d2bf496e26c9"
+  "hash": "0124fe207cd8f67c6d96e0b7cc70c63bab8b842c3ec004453e8e9e14da72ec6b"
  },
  "/marques/fredericia/piloti/": {
   "date": "2026-12-17",
-  "hash": "dede61facc3b72a8ba3a7cfa0df9726d36e1c1f9379275b16cf2ebbc226a0793"
+  "hash": "7fc1c9b228b6d136a759f458a5163afbbdfa97a87a4b55d41e1fa8f076f2dd18"
  },
  "/marques/fredericia/pal/": {
   "date": "2026-12-17",
-  "hash": "75a330b980f33dec8e42c5af52203bf0ba81134c3faacfdfa7a3c16bc2939866"
+  "hash": "b2203a304b267dc6959d9987453f809f6125780b7b0ff88f0c38aee41fb0cb5a"
  },
  "/marques/fredericia/islets-low/": {
   "date": "2026-12-17",

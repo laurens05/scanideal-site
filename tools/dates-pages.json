@@ -1,7 +1,7 @@
 {
  "/": {
   "date": "2026-12-17",
-  "hash": "bbb65dfcaba9a6fde03945411f4d6c52fff1c9f8bb7ca3fd7b309a9b38f8018a"
+  "hash": "78c799eba64d9e4a45fca57cbc736f1f9efac0f35ccbf440e85b79fe7a3eabd1"
  },
  "/marques/": {
   "date": "2026-12-09",
@@ -813,11 +813,11 @@
  },
  "/marques/loca/knax-vertical/": {
   "date": "2026-12-17",
-  "hash": "f3f7e9d7aacfc724d90a898f83507c638cc2adfef17e07d22ef8526bc3624337"
+  "hash": "a5f05a3d988ba70f6d6e857f0f256961b7bafbbc79348bb0eec6fd11400b6fdc"
  },
  "/marques/loca/knax-wall-rack/": {
   "date": "2026-12-17",
-  "hash": "303eac9aaa81c48e233f1713e934157ba652beede36ffe5db87a4ec6c4c3b8ed"
+  "hash": "aa93c8ee02d4f1cdd6103445ab9ffcc9f5a7531340c03587702ca3892a4b8834"
  },
  "/marques/loca/portemanteau-loca/": {
   "date": "2026-12-17",
@@ -829,11 +829,11 @@
  },
  "/marques/loca/knax-shoe-rack/": {
   "date": "2026-12-17",
-  "hash": "6130385335bd62f2d13a10735e3eb032eeec42536ba3ad09d60d239ecb5a3d73"
+  "hash": "3dc6d113241bf69587c9fa5a138e8d55eefe2824a2fbf278de221d961e24fb49"
  },
  "/marques/loca/knax-hat-rack/": {
   "date": "2026-12-17",
-  "hash": "b951a6f6112c9d443cfd22a9c1e78a12f30d8c895ae08463a09b1bea05690b27"
+  "hash": "07a8d7d387c738b0923a7fc6022c2116cfa20f613dbca3a694b31aa8ee60e48c"
  },
  "/marques/loca/knax-net/": {
   "date": "2026-12-17",

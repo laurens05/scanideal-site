@@ -27,10 +27,16 @@ TITLES = {
  "savir": "Savir Design en France | Mobilier collectif | Scanideal",
 }
 def meta_desc(b):
-    base = f"{b['name']} en France, représentée par Scanideal : " + b["desc"]
-    if len(base) <= 158: return base
-    cut = base[:157].rsplit(" ", 1)[0].rstrip(",;:.")
-    return cut + "…"
+    pre = f"{b['name']} en France, représentée par Scanideal : "
+    out = pre
+    for sent in re.split(r"(?<=[a-zà-ÿ0-9)][.!?])\s+", b["desc"].strip()):
+        cand = (out + " " + sent) if out != pre else pre + sent
+        if len(cand) > 158: break
+        out = cand
+    if out == pre:  # première phrase trop longue : coupe à la dernière virgule avant la limite
+        cut = (pre + b["desc"])[:157].rsplit(",", 1)[0] if "," in (pre + b["desc"])[:157] else (pre + b["desc"])[:157].rsplit(" ", 1)[0]
+        out = cut.rstrip(",;:.") + "."
+    return out
 
 CSS = """body{margin:0;background:#F4F0E9;color:#1C1B19;font-family:'Hanken Grotesk',sans-serif;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}a{color:#1C1B19;text-decoration:underline;text-underline-offset:3px}a:hover{color:#7D5C36}
@@ -381,8 +387,13 @@ def product_page(p):
     t = f"{p['name']} | {bname} | Scanideal"
     if len(t) > 62: t = f"{p['name']} | {bname}"
     if len(t) > 62: t = p["name"][:60]
-    d = f"{p['name']}, {p['cat'].lower()} {bname}" + ("" if studio else f" dessiné(e) par {designer}") + ". " + _sent(p["desc"])
-    d = (d[:155].rsplit(" ", 1)[0] + "…") if len(d) > 158 else d
+    d = f"{p['name']}, {p['cat'].lower()} {bname}" + ("" if studio else f", par {designer}") + "."
+    for sent in re.split(r"(?<=[a-zà-ÿ0-9)][.!?])\s+", _sent(p["desc"])):
+        if sent.startswith(p["name"]) and " par " in sent[:len(p["name"]) + 30]: continue  # répète le nom et le designer déjà cités
+        if len(d) + 1 + len(sent) <= 158: d += " " + sent
+        else: break
+    if len(d) < 110 and len(d) + 40 <= 158: d += " Finitions et chiffrage sur demande."
+    d = d[:158].rsplit(" ", 1)[0].rstrip(",;:") + "." if len(d) > 158 else d
     imgs = [SITE + x[0] for x in ([main] if main else []) + extras]
     prod = {"@type": "Product", "@id": canon + "#product", "name": p["name"], "description": _sent(p["desc"]), "url": canon, "category": p["cat"], "material": p["mat"],
             "brand": {"@type": "Brand", "@id": burl + "#brand", "name": bname, "url": burl},

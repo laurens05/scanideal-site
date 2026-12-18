@@ -1928,6 +1928,13 @@ class Component extends DCLogic {
       const sw = l => SWM[String(l).toLowerCase()] || '';
       optGroups = optGroups.map(g => ({ ...g, curSw: sw(g.current), hasCurSw: !!sw(g.current), chips: g.chips.map(c => ({ ...c, sw: sw(c.label), hasSw: !!sw(c.label) })) }));
     }
+    if (P.brand === 'loca') {
+      const K = f => 'assets/loca/sw/' + f + '.webp';
+      const SWL = { 'chêne huilé': K('chene-huile'), 'chêne': K('chene-huile'), 'chêne savonné': K('chene-savonne'), 'chêne fumé': K('chene-fume'), 'chêne fumé huilé': K('chene-fume'), 'chêne teinté noir': K('chene-noir'), 'hêtre': K('hetre'), 'hêtre laqué': K('hetre'), 'acajou': K('acajou'), 'acajou laqué': K('acajou'), 'cerisier': K('cerisier'), 'cerisier laqué': K('cerisier'), 'érable': K('erable'), 'érable laqué': K('erable'), 'noyer': K('noyer'), 'noyer huilé': K('noyer'), 'teck': K('teck'), 'bambou': K('bambou'), 'blanc': K('blanc'), 'noir': K('noir'), 'anthracite': K('anthracite'), 'désert': K('desert'), 'orange vif': K('orange'), 'impérial': K('imperial'), 'lime': K('lime'), 'violet': K('violet'), 'saphir': K('saphir'), 'noir doux': K('noir-doux'), 'été': K('ete'), 'turquoise': K('turquoise'), 'corian blanc': K('corian-blanc'), 'corian noir': K('corian-noir'), 'corian gris': K('corian-gris'), 'teck huilé': K('teck-huile'), 'teck brut': K('teck-brut') };
+      const sw = l => SWL[String(l).split(' · ')[0].toLowerCase()] || '';
+      const FL = ['Finition', 'Essence', 'Matière'];
+      optGroups = optGroups.map(g => FL.includes(g.label) ? ({ ...g, curSw: sw(g.current), hasCurSw: !!sw(g.current), chips: g.chips.map(c => ({ ...c, sw: sw(c.label), hasSw: !!sw(c.label) })) }) : g);
+    }
     if (P.brand === 'fredericia') {
       const F = f => 'assets/fredericia/sw/' + f + '.webp';
       const SWF = { 'chêne savonné': F('soap'), 'chêne huilé': F('oil'), 'chêne huilé clair': F('light'), 'chêne fumé huilé': F('smoked'), 'chêne fumé': F('smoked'), 'noyer huilé': F('walnut'), 'chêne laqué noir': F('black') };
